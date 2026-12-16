@@ -6,6 +6,7 @@ import { defs } from '../art/defs.js';
 import { panelArt } from '../art/panels.js';
 import { DEFAULT_LOOK, PART_ROWS, optionGlyph, portrait } from '../art/portrait.js';
 import { sceneSvg } from '../art/scenes.js';
+import { closeupSvg } from '../art/closeups.js';
 import { esc, formatClock } from '../util.js';
 
 function mast(text) {
@@ -82,29 +83,40 @@ function lobbyFolder(model) {
 
 function creator(model) {
   const draft = model.draft || { ...DEFAULT_LOOK, name: '' };
-  const rows = PART_ROWS.map(([part, label, count]) => {
-    const choices = Array.from({ length: count }, (_, index) => {
-      const on = draft[part] === index ? ' on' : '';
-      return `<button type="button" class="choice${on}" data-act="set" data-part="${part}" data-val="${index}" aria-pressed="${on ? 'true' : 'false'}">${optionGlyph(part, index)}</button>`;
-    }).join('');
-    return `<div class="opt-row"><div class="opt-label">${label}</div><div class="opt-choices">${choices}</div></div>`;
+  const pad = model.pad || 'face';
+  const row = PART_ROWS.find(([part]) => part === pad) || PART_ROWS[0];
+  const [part, label, count] = row;
+  const studies = Array.from({ length: count }, (_, index) => {
+    const on = draft[part] === index;
+    const rot = [-2.4, 1.6, -1.1, 2.2, 0.6, -1.8, 1.2][index % 7];
+    return `<button type="button" class="study${on ? ' on' : ''}" style="transform:rotate(${rot}deg)" data-act="set" data-part="${part}" data-val="${index}" aria-pressed="${on ? 'true' : 'false'}">
+      ${optionGlyph(part, index, draft)}
+      ${on ? '<svg class="study-ring" viewBox="0 0 100 120"><path d="M18 18 C10 40, 14 90, 40 104 C70 116, 92 80, 84 40 C76 12, 40 8, 18 18 Z" fill="none" stroke="currentColor" stroke-width="3"/></svg>' : ''}
+    </button>`;
   }).join('');
-  return `<div class="sheet">
-    <div class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="sketch ${model.fx.shake ? 'shake' : ''}">
+  const tabs = PART_ROWS.map(([id, name], i) => {
+    const on = id === part ? ' on' : '';
+    const rot = [-1.5, 1, -0.4, 1.6, -1, 0.5, -1.2, 0.8, -0.6, 1.3, -0.2, 0.7, -1][i];
+    return `<button type="button" class="pad-tab${on}" style="transform:rotate(${rot}deg)" data-act="pad" data-arg="${id}">${name}</button>`;
+  }).join('');
+  return `<div class="pad">
+    <div class="holes" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    <div class="pad-head"><p class="pad-kicker">ARTIST PAD / FILE 14</p><button type="button" class="texty" data-act="menu">BACK TO THE DESK</button></div>
+    <div class="pad-main ${model.fx.shake ? 'shake' : ''}">
       <div class="tape"></div>
       ${portrait(draft, { id: 'draft', label: draft.name || 'Sketch' })}
-      <label class="name-line">NAME<input id="det-name" class="line" maxlength="16" value="${esc(draft.name || '')}" autocomplete="off"></label>
+      <label class="name-line">NAME ON THE FILE<input id="det-name" class="line" maxlength="16" value="${esc(draft.name || '')}" autocomplete="off"></label>
       ${model.nameError ? `<p class="warn">${esc(model.nameError)}</p>` : ''}
     </div>
-    <div class="opts">
-      <div class="opt-scroll scroll-keep">${rows}</div>
+    <aside class="pad-side">
+      <p class="pad-now">${label}</p>
+      <div class="studies">${studies}</div>
       <div class="row-actions">
         <button type="button" class="ticket" data-act="scratch">SCRATCH IT</button>
         <button type="button" class="stamp" data-act="save-face">FILE THIS FACE</button>
       </div>
-    </div>
-    <button type="button" class="texty back-slip" data-act="menu">BACK TO THE DESK</button>
+    </aside>
+    <nav class="pad-tabs">${tabs}</nav>
   </div>`;
 }
 
@@ -126,6 +138,22 @@ function rail(model) {
   </aside>`;
 }
 
+function margin(model, loc, letters) {
+  const state = model.state;
+  const clock = state ? formatClock(state.clock) : '11:10 PM';
+  const late = state && state.clock >= 100 ? ' late' : '';
+  const me = state?.roster?.[model.selfId];
+  return `<aside class="margin-col">
+    <div class="watch-pin">${watchSvg(state?.clock || 0)}<p class="clock-read${late}">${clock}</p></div>
+    <div class="map-plate">${mapSvg(loc, letters)}</div>
+    <button type="button" class="file-tag" data-act="open-notes">NOTES</button>
+    <button type="button" class="stamp charge" data-act="open-accuse">CHARGE</button>
+    ${me ? `<div class="pinned-face">${portrait(me.look, { id: 'you', label: me.name })}<p>${esc(me.name)}</p></div>` : ''}
+    <button type="button" class="sound-quiet" data-act="toggle-sound">${speakerIcon(model.soundOn)}<span>${model.soundOn ? 'SOUND' : 'QUIET'}</span></button>
+    <button type="button" class="texty" data-act="leave">${model.leaveArm ? 'REALLY DROP IT' : 'DROP THE CASE'}</button>
+  </aside>`;
+}
+
 function play(model) {
   const state = model.state;
   const me = state.roster[model.selfId];
@@ -141,7 +169,7 @@ function play(model) {
   if (model.talk && PEOPLE[model.talk] && !(model.talk === 'bram' && state.flags.bramSilenced)) {
     const person = PEOPLE[model.talk];
     const topics = topicsFor(person.id, state).map((topic, index) => {
-      const tilt = [-0.6, 0.5, -0.2, 0.8, -1][index % 5];
+      const tilt = [-0.8, 0.6, -0.3, 1.1, -0.5][index % 5];
       return `<button type="button" class="topic" style="transform:rotate(${tilt}deg)" data-act="topic" data-arg="${topic.id}">${esc(topic.label)}</button>`;
     }).join('');
     const line = model.line || person.greet;
@@ -156,16 +184,23 @@ function play(model) {
     </div>`;
   } else {
     const clue = model.clueId && CLUES[model.clueId];
-    stage = `<div class="panel ${model.fx.shake ? 'shake' : ''}">
-      <div class="capbox"><span class="capbox-h">${esc(room.name)}</span><p>${esc(room.blurb)}</p></div>
+    stage = `<div class="scene-wrap ${model.fx.shake ? 'shake' : ''}">
+      <div class="panel-cap"><span class="capbox-h">${esc(room.name)}</span><p>${esc(room.blurb)}</p></div>
       ${sceneSvg(loc, state, model.fx.locEnter)}
-      ${clue ? `<div class="cluepop"><span class="capbox-h">FILED</span><p><strong>${esc(clue.title)}</strong></p><p>${esc(clue.text)}</p><button type="button" class="slip" data-act="close-clue">POCKET IT</button></div>` : ''}
+      ${clue ? `<aside class="inset">
+        ${closeupSvg(model.clueId)}
+        <div class="capbox">
+          <span class="capbox-h">${esc(clue.title)}</span>
+          <p>${esc(clue.text)}</p>
+          <button type="button" class="stamp" data-act="close-clue">POCKET IT</button>
+        </div>
+      </aside>` : ''}
     </div>
-    <div class="log">${(state.log || []).slice(-4).map((line) => `<p class="log-line">${esc(formatClock(line.clock))} ${esc(line.text)}</p>`).join('') || '<p class="log-line">The file is open.</p>'}
-      ${state.notes?.length ? `<p class="log-line">Note from ${esc(state.notes.at(-1).name)}: ${esc(state.notes.at(-1).text)}</p>` : ''}
+    <div class="log">${(state.log || []).slice(-3).map((line) => `<p class="log-line">${esc(formatClock(line.clock))} ${esc(line.text)}</p>`).join('') || '<p class="log-line">The file is open.</p>'}
+      ${state.notes?.length ? `<p class="log-line">${esc(state.notes.at(-1).name)}: ${esc(state.notes.at(-1).text)}</p>` : ''}
     </div>`;
   }
-  return `<div class="spread">${rail(model)}<main class="stage">${stage}</main><aside class="rail">${mapSvg(loc, letters)}</aside></div>`;
+  return `<div class="comic-spread">${stage}${margin(model, loc, letters)}</div>`;
 }
 
 function notes(model) {

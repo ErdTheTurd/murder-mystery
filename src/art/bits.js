@@ -106,30 +106,35 @@ export function watchSvg(offset) {
   </svg>`;
 }
 
-const ROOMS = [
-  { id: 'roof', x: 46, y: 8, w: 100, h: 48, label: 'ROOF' },
-  { id: 'ivo', x: 10, y: 66, w: 82, h: 54, label: 'IVO' },
-  { id: 'jules', x: 100, y: 66, w: 82, h: 54, label: 'JULES' },
-  { id: 'hall', x: 24, y: 130, w: 144, h: 58, label: 'HALL' },
-  { id: 'bay', x: 24, y: 198, w: 144, h: 58, label: 'BAY' },
-  { id: 'base', x: 10, y: 266, w: 82, h: 54, label: 'CELLAR' },
-  { id: 'street', x: 100, y: 266, w: 82, h: 54, label: 'ROW' },
+const PLAN = [
+  { id: 'roof', d: 'M48 18 L158 8 L168 62 L36 70 Z', label: 'ROOF', lx: 70, ly: 44 },
+  { id: 'ivo', d: 'M14 78 L92 70 L100 132 L10 140 Z', label: 'IVO', lx: 28, ly: 108 },
+  { id: 'jules', d: 'M100 66 L176 78 L166 140 L92 128 Z', label: 'JULES', lx: 108, ly: 108 },
+  { id: 'hall', d: 'M28 146 L162 132 L170 206 L20 220 Z', label: 'HALL', lx: 60, ly: 178 },
+  { id: 'bay', d: 'M36 214 L176 200 L186 286 L24 302 Z', label: 'BAY', lx: 78, ly: 252 },
+  { id: 'base', d: 'M12 300 L104 292 L112 360 L6 370 Z', label: 'CELLAR', lx: 22, ly: 334 },
+  { id: 'street', d: 'M112 296 L184 286 L192 368 L104 380 Z', label: 'ROW', lx: 124, ly: 338 },
 ];
 
 export function mapSvg(current, lettersByRoom) {
-  const rooms = ROOMS.map((room) => {
+  const rooms = PLAN.map((room) => {
     const on = room.id === current;
-    const letters = lettersByRoom[room.id] || [];
+    const letters = (lettersByRoom[room.id] || []).slice(0, 2).join('');
     return `<g class="hot" data-act="move" data-arg="${room.id}" tabindex="0" role="button" aria-label="${room.label}">
-      <path d="${boxPath(room.x, room.y, room.w, room.h, room.x)}" fill="${on ? SODIUM : PAPER}" stroke="${INK}" stroke-width="${on ? 3.5 : 2.4}"/>
-      <text class="map-label" x="${room.x + room.w / 2}" y="${room.y + 24}" text-anchor="middle">${room.label}</text>
-      ${letters.slice(0, 3).map((letter, i) => `<circle cx="${room.x + 14 + i * 16}" cy="${room.y + room.h - 14}" r="7" fill="${PAPER}" stroke="${INK}" stroke-width="1.5"/><text class="map-letter" x="${room.x + 14 + i * 16}" y="${room.y + room.h - 10}" text-anchor="middle">${letter}</text>`).join('')}
+      <path d="${room.d}" fill="${on ? SODIUM : PAPER}" stroke="${INK}" stroke-width="${on ? 3.2 : 1.8}"/>
+      ${on ? '' : `<path d="${room.d}" fill="url(#half-fine)"/>`}
+      <text class="map-label" x="${room.lx}" y="${room.ly}">${room.label}</text>
+      ${letters ? `<text class="map-letter" x="${room.lx}" y="${room.ly + 12}">${letters}</text>` : ''}
     </g>`;
   }).join('');
-  return `<svg class="map-svg" viewBox="0 0 192 336">
-    <path d="M92 56 V66 M92 120 V130 M92 188 V198 M92 256 V266 M92 66 H100" fill="none" stroke="${INK}" stroke-width="2"/>
+  return `<svg class="map-svg" viewBox="0 0 200 400">
+    <path d="M20 8 C80 2, 150 6, 186 16" fill="none" stroke="${INK}" stroke-width="1.2"/>
+    <path d="M90 62 C86 90, 100 110, 96 140" fill="none" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M100 140 C90 170, 110 190, 100 214" fill="none" stroke="${INK}" stroke-width="1.6"/>
+    <path d="M90 286 C70 300, 120 292, 130 310" fill="none" stroke="${INK}" stroke-width="1.4"/>
     ${rooms}
-    <text class="map-kicker" x="8" y="332">CASE MAP</text>
+    <path d="M16 392 L28 378 L22 392 Z" fill="${INK}"/>
+    <text class="map-kicker" x="36" y="394">north, roughly</text>
   </svg>`;
 }
 

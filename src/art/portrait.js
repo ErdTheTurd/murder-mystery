@@ -5,9 +5,9 @@ export const DEFAULT_LOOK = {
   face: 0,
   tone: 1,
   brows: 3,
-  eyes: 2,
+  eyes: 0,
   nose: 3,
-  mouth: 2,
+  mouth: 1,
   hair: 0,
   hairInk: 0,
   whiskers: 1,
@@ -139,8 +139,10 @@ function eye(style, side, fg) {
     ? `<path d="M-12 9 C-2 13, 8 12, 14 8" fill="none" stroke="${fg}" stroke-width="1.6"/>`
     : '';
   return `<g transform="scale(${flip} 1)">
-    <path d="${lids[style]}" fill="${PAPER}" stroke="${fg}" stroke-width="2.6" stroke-linejoin="round"/>
-    <circle cx="${pupil[0]}" cy="${pupil[1]}" r="${pupil[2]}" fill="${INK}"/>
+    <path d="${lids[style]}" fill="${PAPER}" stroke="${fg}" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M-17 -1 C-6 -12, 10 -12, 17 -1 C6 -7, -4 -7, -17 -1 Z" fill="${fg}"/>
+    <circle cx="${pupil[0]}" cy="${pupil[1] + 1}" r="${pupil[2] + 0.6}" fill="${INK}"/>
+    <path d="M${pupil[0] - 1} ${pupil[1]} h2.2 v2.2 h-2.2 Z" fill="${PAPER}"/>
     ${sleepy}${bag}
   </g>`;
 }
@@ -158,27 +160,34 @@ function brow(style, side, fg) {
 }
 
 function nose(style, fg) {
-  const paths = [
-    'M2 -16 C4 -2, 2 10, -2 16 M-9 14 C-2 20, 9 18, 12 11',
-    'M1 -26 C6 -8, 4 12, -2 22 M-12 18 C-2 28, 12 22, 14 12',
-    'M4 -14 C8 0, 8 12, 0 16 C12 20, 16 8, 8 6 M-8 16 C0 22, 10 18, 12 12',
-    'M6 -22 C14 -4, 12 10, 0 18 C-10 22, -14 10, -6 6',
+  const bridges = [
+    'M0 -18 C3 -4, 2 8, -1 16',
+    'M1 -28 C7 -8, 5 10, -1 22',
+    'M3 -16 C8 0, 6 10, 0 16',
+    'M8 -24 C16 -6, 14 8, 2 18',
   ];
-  return `<path d="${paths[style]}" fill="none" stroke="${fg}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<path d="${bridges[style]}" fill="none" stroke="${fg}" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="${bridges[style]}" fill="none" stroke="${fg}" stroke-width="1.4" transform="translate(5 1)"/>
+    <path d="M-8 12 C-2 20, 6 20, 10 12 C4 16, -2 16, -8 12 Z" fill="${fg}"/>
+    <path d="M-10 14 C-4 8, 2 12, -2 18" fill="none" stroke="${PAPER}" stroke-width="1.2"/>`;
 }
 
 function mouth(style, fg) {
-  const paths = [
-    'M-16 1 C-4 3, 10 4, 20 -1',
-    'M-16 -2 C-4 8, 10 8, 18 0',
-    'M-18 3 C-6 1, 8 -2, 18 -8',
-  ];
-  return `<path d="${paths[style]}" fill="none" stroke="${fg}" stroke-width="3.2" stroke-linecap="round"/>`;
+  if (style === 1) {
+    return `<path d="M-16 -4 C-4 6, 12 8, 20 -2 C8 4, -2 2, -16 -4 Z" fill="${fg}"/>
+      <path d="M-12 0 C0 6, 12 4, 16 -1" fill="none" stroke="${PAPER}" stroke-width="1.2"/>`;
+  }
+  if (style === 2) {
+    return `<path d="M-18 2 C-8 -2, 6 -4, 18 -8" fill="none" stroke="${fg}" stroke-width="3.4" stroke-linecap="round"/>
+      <path d="M-14 3 C-4 1, 8 -1, 14 -4" fill="none" stroke="${fg}" stroke-width="1.3"/>`;
+  }
+  return `<path d="M-18 0 C-6 3, 8 2, 20 -2" fill="none" stroke="${fg}" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M-14 2 C-2 5, 10 4, 16 0" fill="none" stroke="${fg}" stroke-width="1.2"/>`;
 }
 
 function whiskers(style, color, line) {
   if (style === 1) {
-    return `<path d="M-24 2 C-10 10, 12 10, 26 1 C12 12, -10 12, -24 2 Z" fill="${color}" stroke="${line}" stroke-width="2"/>`;
+    return `<path d="M-30 -4 C-18 6, -6 5, 0 -1 C6 5, 18 6, 30 -4 C18 1, 6 -3, 0 -6 C-6 -3, -18 1, -30 -4 Z" fill="${color}" stroke="${line}" stroke-width="1.6"/>`;
   }
   if (style === 2) {
     const pts = [[-24, 6], [-14, 12], [-4, 8], [8, 14], [18, 8], [26, 14], [-18, 20], [0, 22], [14, 20], [-8, 2], [10, 0], [22, 2]];
@@ -336,9 +345,13 @@ export function portraitInner(look, id = 'p') {
       ${look.tone === 1 ? `<path d="${face.outline}" fill="url(#dot-blood)"/>` : ''}
       ${look.tone === 2 ? `<path d="${face.outline}" fill="url(#dot-blood-dense)"/>` : ''}
       ${look.tone === 3 ? `<path d="M132 124 C156 112, 196 116, 208 136 C184 128, 150 132, 132 124 Z M118 186 C108 208, 128 214, 142 202 C130 194, 122 190, 118 186 Z" fill="${PAPER}"/>` : ''}
+      <path d="M178 118 C230 132, 248 190, 236 248 C210 220, 198 170, 176 146 Z" fill="url(#hatch)"/>
+      <path d="M118 214 C146 246, 196 252, 214 220 C186 240, 150 238, 124 214 Z" fill="url(#half)"/>
       <path d="${face.hatch}" fill="none" stroke="${fg}" stroke-width="1.6" stroke-linecap="round"/>
       ${look.hair === 5 ? baldMarks(fg) : ''}
     </g>
+    ${look.hat ? `<g clip-path="url(#${id}-skull)"><path d="M92 146 H252 L228 176 H108 Z" fill="url(#half-fine)"/></g>` : ''}
+    <path d="M200 348 L308 372 L314 452 L214 452 Z" fill="url(#hatch)"/>
     ${beard ? hairBits : ''}
     ${features}
     ${mouthEl}
@@ -360,56 +373,26 @@ export function portrait(look, opts = {}) {
   return `<svg class="portrait" ${pe} viewBox="0 0 320 460" role="img" aria-label="${esc(label)}">${portraitInner(look, id)}</svg>`;
 }
 
-export function optionGlyph(part, index) {
-  if (part === 'tone') {
-    const fills = [PAPER, 'url(#dot-blood)', 'url(#dot-blood-dense)', INK];
-    return `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="${PAPER}" stroke="${INK}" stroke-width="2"/><circle cx="24" cy="24" r="16" fill="${fills[index]}" stroke="${INK}" stroke-width="2"/></svg>`;
-  }
-  if (part === 'hairInk') {
-    const fills = [INK, 'url(#dot-ink)', SODIUM, BLOOD];
-    const base = index === 1 ? PAPER : fills[index];
-    return `<svg viewBox="0 0 48 48"><path d="M8 34 C10 14, 24 8, 40 16 C42 30, 34 36, 24 32 C16 38, 8 36, 8 34 Z" fill="${base}" stroke="${INK}" stroke-width="2"/>${index === 1 ? '<path d="M8 34 C10 14, 24 8, 40 16 C42 30, 34 36, 24 32 C16 38, 8 36, 8 34 Z" fill="url(#dot-ink)"/>' : ''}</svg>`;
-  }
-  if (part === 'coatInk') {
-    const coat = index === 3 ? BLOOD : INK;
-    const tie = accent(index);
-    return `<svg viewBox="0 0 48 48"><path d="M8 18 L16 14 L24 22 L32 14 L40 18 L38 42 H10 Z" fill="${coat}" stroke="${INK}" stroke-width="2"/><path d="M22 20 H26 L28 34 L24 38 L20 34 Z" fill="${tie === PAPER ? PAPER : tie}" stroke="${INK}" stroke-width="1"/></svg>`;
-  }
-  if (part === 'face') {
-    return `<svg viewBox="80 80 170 210"><path d="${FACES[index].outline}" fill="${PAPER}" stroke="${INK}" stroke-width="4"/></svg>`;
-  }
-  if (part === 'eyes') {
-    return `<svg viewBox="-40 -24 80 48">${eye(index, 'l', INK)}</svg>`;
-  }
-  if (part === 'brows') {
-    return `<svg viewBox="-24 -16 48 32">${brow(index, 'l', INK)}</svg>`;
-  }
-  if (part === 'nose') {
-    return `<svg viewBox="-20 -30 40 64">${nose(index, INK)}</svg>`;
-  }
-  if (part === 'mouth') {
-    return `<svg viewBox="-24 -14 48 28">${mouth(index, INK)}</svg>`;
-  }
-  if (part === 'whiskers') {
-    return `<svg viewBox="-48 -8 96 78">${whiskers(index, INK, INK) || '<path d="M-16 16 H16" stroke="' + INK + '" stroke-width="2"/>'}</svg>`;
-  }
-  if (part === 'hair') {
-    const item = HAIR[index];
-    const back = item.back ? `<path d="${item.back}" fill="${INK}" stroke="${INK}"/>` : '';
-    const front = item.front ? `<path d="${item.front}" fill="${INK}"/>` : '';
-    return `<svg viewBox="60 40 220 220">${back}${front}${index === 5 ? '<circle cx="160" cy="140" r="36" fill="' + PAPER + '" stroke="' + INK + '" stroke-width="3"/>' : ''}</svg>`;
-  }
-  if (part === 'hat') {
-    return `<svg viewBox="60 50 220 120">${hat(index, BLOOD) || '<path d="M80 96 H240" stroke="' + INK + '" stroke-width="3"/>'}</svg>`;
-  }
-  if (part === 'coat') {
-    return `<svg viewBox="0 280 320 180">${coatBody(index, INK)}</svg>`;
-  }
-  if (part === 'extra') {
-    const face = FACES[0];
-    return `<svg viewBox="70 120 180 120">${extraMark(index, face, INK, BLOOD) || '<path d="M100 170 H220" stroke="' + INK + '" stroke-width="2"/>'}</svg>`;
-  }
-  return '';
+const CROPS = {
+  face: '78 88 170 200',
+  tone: '90 100 150 190',
+  brows: '100 120 140 70',
+  eyes: '100 140 140 60',
+  nose: '120 155 90 90',
+  mouth: '110 185 110 70',
+  hair: '70 50 190 150',
+  hairInk: '70 55 190 140',
+  whiskers: '100 185 130 80',
+  hat: '55 48 220 130',
+  coat: '8 290 304 170',
+  coatInk: '110 290 110 160',
+  extra: '70 130 190 120',
+};
+
+export function optionGlyph(part, index, base) {
+  const look = { ...(base || DEFAULT_LOOK), [part]: index };
+  const crop = CROPS[part] || '60 60 200 240';
+  return `<svg viewBox="${crop}">${portraitInner(look, `opt-${part}-${index}`)}</svg>`;
 }
 
 export const PART_ROWS = [

@@ -60,6 +60,7 @@ const ui = {
   wipe: false,
   live: '',
   soundOn: soundPref(),
+  pad: 'face',
 };
 
 setMuted(!ui.soundOn);
@@ -155,6 +156,7 @@ function draw() {
     beat: ui.beat,
     leaveArm: ui.leaveArm,
     soundOn: ui.soundOn,
+    pad: ui.pad,
     state: net?.state || null,
     members: net?.members || [],
     isHost: Boolean(net?.isHost),
@@ -306,6 +308,11 @@ function onAct(act, el) {
       return;
     }
     leaveGame();
+    return;
+  }
+  if (act === 'pad') {
+    ui.pad = arg || 'face';
+    draw();
     return;
   }
   if (act === 'set' && ui.draft) {
