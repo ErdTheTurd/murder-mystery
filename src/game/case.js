@@ -1,7 +1,7 @@
 // Original case: The Marrow Well, Calder Reach. Not taken from any other mystery.
 
 export const LIMITS = {
-  face: 3,
+  face: 7,
   tone: 3,
   brows: 3,
   eyes: 4,

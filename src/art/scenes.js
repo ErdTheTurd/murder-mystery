@@ -1,5 +1,7 @@
 import { BLOOD, INK, PAPER, SODIUM } from '../palette.js';
 import { SPOTS, spotOpen } from '../game/case.js';
+import { bayIllustration } from './illustrations/bay.js';
+import { hallIllustration } from './illustrations/hall.js';
 
 function mark(n, x, y, id, state) {
   const spot = SPOTS[id];
@@ -31,128 +33,29 @@ function plate(inner) {
 
 function bay(state) {
   return plate(`
-    <path d="M18 16 H470 V250 H18 Z" fill="${INK}"/>
-    <path d="M36 40 l14 6 M80 32 l8 12 M140 48 l16 3" stroke="${PAPER}" stroke-width="1.3"/>
-    <path d="M470 16 H844 V268 H470 Z" fill="${PAPER}"/>
-    <path d="M470 16 H844 V90 H620 Z" fill="url(#hatch)"/>
-    <path d="M560 36 H820 V150 H548 Z" fill="${SODIUM}" stroke="${INK}" stroke-width="6"/>
-    <path d="M560 36 H820 V70 H548 Z" fill="${INK}"/>
-    <path d="M650 70 V146" stroke="${INK}" stroke-width="7"/>
-    <path d="M730 70 V148" stroke="${INK}" stroke-width="5"/>
-    <path d="M690 90 L706 112 L674 118 Z" fill="${INK}"/>
-    <path d="M250 22 C286 64, 268 88, 304 36" fill="${SODIUM}" stroke="${INK}" stroke-width="3"/>
-    <path d="M274 12 V70" stroke="${INK}" stroke-width="4"/>
-    <path d="M200 78 L310 70 L300 132 L190 142 Z" fill="${INK}" stroke="${PAPER}" stroke-width="2"/>
-    <path d="M214 96 H286 M210 110 H270" stroke="${SODIUM}" stroke-width="3"/>
-    <path d="M18 300 H844 L844 528 H18 Z" fill="${PAPER}"/>
-    <path d="M24 328 C180 340, 400 318, 820 336" fill="none" stroke="${INK}" stroke-width="2.4"/>
-    <path d="M20 372 C220 356, 480 388, 830 364" fill="none" stroke="${INK}" stroke-width="1.3"/>
-    <path d="M18 424 C160 440, 500 408, 840 432" fill="none" stroke="${INK}" stroke-width="2.2"/>
-    <path d="M16 478 H840" fill="none" stroke="${INK}" stroke-width="1.5"/>
-    <path d="M18 430 H844 V528 H18 Z" fill="url(#hatch)"/>
-    <path d="M70 268 H760 L790 318 H40 Z" fill="${INK}" stroke="${INK}" stroke-width="3"/>
-    <path d="M560 272 H740 L756 310 H548 Z" fill="${SODIUM}"/>
-    <path d="M120 318 L138 430" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
-    <path d="M680 316 L700 455" stroke="${INK}" stroke-width="9" stroke-linecap="round"/>
-    <path d="M90 176 L230 164 L248 268 L78 282 Z" fill="${PAPER}" stroke="${INK}" stroke-width="4"/>
-    <path d="M108 190 C130 184, 176 188, 184 220 C168 246, 118 248, 108 220 Z" fill="${INK}"/>
-    <circle cx="124" cy="208" r="2.4" fill="${PAPER}"/>
-    <circle cx="140" cy="204" r="2" fill="${PAPER}"/>
-    <circle cx="156" cy="212" r="2.5" fill="${PAPER}"/>
-    <circle cx="132" cy="224" r="2" fill="${PAPER}"/>
-    <circle cx="152" cy="226" r="2.2" fill="${PAPER}"/>
-    <circle cx="176" cy="200" r="18" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
-    <path d="M176 200 L190 186" stroke="${INK}" stroke-width="2.2"/>
-    <circle cx="176" cy="200" r="3" fill="${BLOOD}"/>
-    <path d="M118 252 H200" stroke="${SODIUM}" stroke-width="7"/>
-    <path d="M270 250 L390 242 L398 308 L262 318 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M284 262 H370 M282 276 H350 M286 290 H366" stroke="${INK}" stroke-width="1.3"/>
-    <text class="tiny" x="292" y="306" fill="${BLOOD}">MARROW</text>
-    <path d="M430 300 C470 250, 620 248, 660 290 L640 330 L450 340 Z" fill="${INK}"/>
-    <path d="M500 292 L470 250 L430 300 Z" fill="${INK}"/>
-    <path d="M470 168 C430 160, 424 210, 460 248 C500 280, 590 270, 610 220 C624 176, 560 150, 500 162 C470 168, 450 160, 470 168 Z" fill="${PAPER}" stroke="${INK}" stroke-width="4"/>
-    <path d="M455 175 C430 168, 424 200, 448 214 C442 196, 448 182, 455 175 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M490 196 C520 184, 555 188, 562 204" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"/>
-    <path d="M498 214 C522 208, 548 214, 552 226" fill="none" stroke="${INK}" stroke-width="3.4"/>
-    <path d="M548 222 C562 236, 556 254, 540 252" fill="none" stroke="${INK}" stroke-width="3.2"/>
-    <path d="M536 248 C546 258, 560 254, 554 244 Z" fill="${INK}"/>
-    <path d="M505 258 C528 268, 552 260, 546 250" fill="none" stroke="${INK}" stroke-width="2.6"/>
-    <path d="M470 200 C500 230, 560 228, 575 200" fill="url(#half)"/>
-    <path d="M455 155 C448 118, 620 108, 628 168" fill="none" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>
-    <path d="M436 168 h28 v24 h-28 Z" fill="${INK}"/>
-    <path d="M608 162 h28 v24 h-28 Z" fill="${INK}"/>
-    <path d="M520 250 C560 270, 610 248, 590 232" fill="${SODIUM}"/>
-    <path d="M448 320 C400 370, 388 430, 430 478" fill="none" stroke="${INK}" stroke-width="18" stroke-linecap="round"/>
-    <path d="M408 460 C394 488, 438 510, 468 488 C486 470, 460 448, 436 456 Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
-    <path d="M420 478 L412 498 M434 484 L428 504 M450 476 L454 496" stroke="${INK}" stroke-width="2.2" stroke-linecap="round"/>
-    <path d="M380 478 C420 456, 490 500, 456 522 C400 538, 350 508, 380 478 Z" fill="${BLOOD}"/>
-    <path d="M220 430 L330 412 L348 442 L236 462 Z" fill="${INK}"/>
-    <path d="M324 420 L352 402 L366 430 L336 446 Z" fill="${SODIUM}" stroke="${INK}" stroke-width="1.6"/>
-    <path d="M310 440 C400 410, 540 460, 640 418" fill="none" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M150 360 L196 350 L190 384 L142 392 Z" fill="${SODIUM}" stroke="${INK}" stroke-width="2"/>
-    <path d="M156 368 H190" stroke="${BLOOD}" stroke-width="4"/>
-    <path d="M250 470 C286 448, 330 458, 318 482 C294 498, 248 490, 250 470 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>
-    <circle cx="286" cy="468" r="6" fill="${SODIUM}" stroke="${INK}" stroke-width="1.5"/>
-    <path d="M720 330 C760 300, 820 330, 790 372 C750 396, 708 360, 720 330 Z" fill="${SODIUM}" stroke="${INK}" stroke-width="2.2"/>
-    ${mark(1, 600, 190, 'body', state)}
-    ${mark(2, 200, 190, 'broadcast', state)}
-    ${mark(3, 340, 270, 'notepad', state)}
-    ${mark(4, 280, 430, 'iron', state)}
-    ${mark(5, 170, 360, 'matchbook', state)}
-    ${mark(6, 290, 470, 'tube', state)}
-    ${mark(7, 760, 350, 'smear', state)}
-    ${mark(8, 250, 100, 'shortwave', state)}
+    ${bayIllustration()}
+    ${mark(1, 518, 188, 'body', state)}
+    ${mark(2, 228, 218, 'broadcast', state)}
+    ${mark(3, 358, 252, 'notepad', state)}
+    ${mark(4, 310, 378, 'iron', state)}
+    ${mark(5, 164, 348, 'matchbook', state)}
+    ${mark(6, 266, 462, 'tube', state)}
+    ${mark(7, 758, 348, 'smear', state)}
+    ${mark(8, 244, 138, 'shortwave', state)}
   `);
 }
 
 function hall(state) {
   return plate(`
-    <path d="M16 20 H844 V300 L700 340 L160 360 L16 320 Z" fill="${PAPER}"/>
-    <path d="M16 20 H300 V320 L16 300 Z" fill="url(#hatch)"/>
-    <path d="M40 40 V300 M78 36 V290 M116 44 V280" stroke="${INK}" stroke-width="2"/>
-    <path d="M620 30 L844 24 L844 250 L700 300 Z" fill="${SODIUM}"/>
-    <path d="M700 40 L820 36 L824 200 L704 230 Z" fill="${INK}"/>
-    <path d="M724 70 L800 66 L802 160 L726 170 Z" fill="${SODIUM}"/>
-    <path d="M16 330 L860 300 L860 528 L16 528 Z" fill="${PAPER}"/>
-    <path d="M200 340 L660 318 L700 520 L120 528 Z" fill="url(#half-fine)"/>
-    <path d="M30 360 C250 348, 520 370, 830 350" fill="none" stroke="${INK}" stroke-width="2"/>
-    <path d="M20 410 C300 390, 560 430, 840 400" fill="none" stroke="${INK}" stroke-width="1.4"/>
-    <path d="M16 470 H850" fill="none" stroke="${INK}" stroke-width="2.2"/>
-    <path d="M80 250 L280 236 L300 390 L60 410 Z" fill="${INK}"/>
-    <path d="M100 270 L240 260 L230 300 L96 312 Z" fill="${PAPER}" stroke="${INK}" stroke-width="2"/>
-    <path d="M110 280 H210 M108 292 H190" stroke="${INK}" stroke-width="1.3"/>
-    <path d="M150 160 C120 150, 110 210, 140 250 C160 280, 210 270, 220 220 C230 170, 190 150, 150 160 Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
-    <path d="M130 150 C150 110, 210 108, 220 150 C190 130, 150 132, 130 150 Z" fill="${INK}"/>
-    <path d="M145 175 C165 168, 185 174, 188 186" fill="none" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M168 188 C174 200, 170 212, 160 210" fill="none" stroke="${INK}" stroke-width="2"/>
-    <circle cx="156" cy="178" r="10" fill="none" stroke="${INK}" stroke-width="2"/>
-    <circle cx="188" cy="180" r="10" fill="none" stroke="${INK}" stroke-width="2"/>
-    <path d="M146 178 H198" stroke="${INK}" stroke-width="1.4"/>
-    <path d="M140 230 L200 220 L230 360 L90 380 Z" fill="${INK}"/>
-    <path d="M150 250 L190 242 L186 300 L146 306 Z" fill="${PAPER}"/>
-    <path d="M360 120 L430 112 L436 300 L352 310 Z" fill="${INK}"/>
-    <path d="M430 130 L500 140 L490 320 L424 300 Z" fill="${INK}"/>
-    <path d="M448 150 H490" stroke="${SODIUM}" stroke-width="8"/>
-    <path d="M470 200 C450 190, 448 240, 480 270 C500 250, 500 200, 470 200 Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
-    <path d="M455 175 C475 155, 510 160, 508 185 C490 170, 465 172, 455 175 Z" fill="${BLOOD}"/>
-    <path d="M462 195 C474 190, 488 194, 490 204" fill="none" stroke="${INK}" stroke-width="2"/>
-    <path d="M478 206 C484 214, 480 222, 472 218" fill="none" stroke="${INK}" stroke-width="2"/>
-    <path d="M456 198 h12 v8 h-14 Z" fill="none" stroke="${INK}" stroke-width="1.6"/>
-    <path d="M486 200 h12 v8 h-14 Z" fill="none" stroke="${INK}" stroke-width="1.6"/>
-    <path d="M500 360 L640 348 L660 420 L490 436 Z" fill="${INK}"/>
-    <path d="M300 70 L360 64 L366 120 L294 128 Z" fill="${PAPER}" stroke="${INK}" stroke-width="3"/>
-    <circle cx="330" cy="92" r="18" fill="${PAPER}" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M330 92 L330 80 M330 92 L342 98" stroke="${INK}" stroke-width="2"/>
-    <path d="M430 70 l22 16" stroke="${INK}" stroke-width="3"/>
-    <circle cx="428" cy="68" r="4" fill="none" stroke="${INK}" stroke-width="2"/>
-    ${callout('NELL', 250, 150, 190, 200, 'nell')}
-    ${callout('SERA', 560, 150, 490, 210, 'sera')}
-    ${mark(1, 330, 70, 'wallclock', state)}
-    ${mark(2, 450, 80, 'nail', state)}
-    ${mark(3, 160, 290, 'ledger', state)}
-    ${mark(4, 470, 160, 'tramcard', state)}
-    ${mark(5, 520, 200, 'lamps', state)}
-    ${mark(6, 560, 390, 'boots', state)}
+    ${hallIllustration()}
+    ${callout('NELL', 220, 140, 168, 188, 'nell')}
+    ${callout('SERA', 520, 130, 452, 178, 'sera')}
+    ${mark(1, 332, 86, 'wallclock', state)}
+    ${mark(2, 438, 78, 'nail', state)}
+    ${mark(3, 168, 298, 'ledger', state)}
+    ${mark(4, 438, 168, 'tramcard', state)}
+    ${mark(5, 448, 268, 'lamps', state)}
+    ${mark(6, 578, 392, 'boots', state)}
   `);
 }
 
