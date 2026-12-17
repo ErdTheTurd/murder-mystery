@@ -1,12 +1,21 @@
 import { BLOOD, INK, PAPER, SODIUM } from '../palette.js';
 import { SPOTS, spotOpen } from '../game/case.js';
-import { bayIllustration } from './illustrations/bay.js';
+import { bayHandArt } from './illustrations/bay-hand.js';
 import { hallIllustration } from './illustrations/hall.js';
 
-function mark(n, x, y, id, state) {
+function mark(n, x, y, id, state, { ghost } = {}) {
   const spot = SPOTS[id];
   if (!spot || !spotOpen(spot, state)) return '';
   const found = Boolean(state.discovered[spot.clue]);
+  if (ghost) {
+    const foundClass = found ? ' ev-found' : '';
+    return `<g class="hot ev ev-ghost${foundClass}" data-act="exam" data-arg="${id}" tabindex="0" role="button" aria-label="${spot.label}">
+    <circle class="ev-hit" cx="${x}" cy="${y}" r="22" fill="transparent"/>
+    <circle class="ev-ring" cx="${x}" cy="${y}" r="15" fill="none" stroke="${found ? BLOOD : INK}" stroke-width="1.5"/>
+    <circle class="ev-focus-ring" cx="${x}" cy="${y}" r="24" fill="none" stroke="${BLOOD}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+    <text class="ev-hover-label" x="${x}" y="${y - 20}" text-anchor="middle">${spot.label}</text>
+  </g>`;
+  }
   return `<g class="hot ev" data-act="exam" data-arg="${id}" tabindex="0" role="button" aria-label="${spot.label}">
     <circle cx="${x}" cy="${y}" r="18" fill="transparent"/>
     <circle cx="${x}" cy="${y}" r="8" fill="${found ? BLOOD : PAPER}" stroke="${INK}" stroke-width="1.7"/>
@@ -32,17 +41,17 @@ function plate(inner) {
 }
 
 function bay(state) {
-  return plate(`
-    ${bayIllustration()}
-    ${mark(1, 518, 188, 'body', state)}
-    ${mark(2, 228, 218, 'broadcast', state)}
-    ${mark(3, 358, 252, 'notepad', state)}
-    ${mark(4, 310, 378, 'iron', state)}
-    ${mark(5, 164, 348, 'matchbook', state)}
-    ${mark(6, 266, 462, 'tube', state)}
-    ${mark(7, 758, 348, 'smear', state)}
-    ${mark(8, 244, 138, 'shortwave', state)}
-  `);
+  return `<svg class="scene-svg scene-svg--bay" viewBox="0 0 860 540">
+    ${bayHandArt()}
+    ${mark(1, 518, 188, 'body', state, { ghost: true })}
+    ${mark(2, 228, 218, 'broadcast', state, { ghost: true })}
+    ${mark(3, 358, 252, 'notepad', state, { ghost: true })}
+    ${mark(4, 310, 378, 'iron', state, { ghost: true })}
+    ${mark(5, 164, 348, 'matchbook', state, { ghost: true })}
+    ${mark(6, 266, 462, 'tube', state, { ghost: true })}
+    ${mark(7, 738, 376, 'smear', state, { ghost: true })}
+    ${mark(8, 244, 138, 'shortwave', state, { ghost: true })}
+  </svg>`;
 }
 
 function hall(state) {
