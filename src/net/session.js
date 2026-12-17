@@ -182,11 +182,15 @@ export async function createRoom({ code, player }) {
     if (session.isHost && session.state) broadcast();
   });
 
-  channel.on('presence', { event: 'sync' }, () => {
+  const refreshPresence = () => {
     session.members = flattenPresence(channel.presenceState());
     applyHost();
     cb();
-  });
+  };
+
+  channel.on('presence', { event: 'sync' }, refreshPresence);
+  channel.on('presence', { event: 'join' }, refreshPresence);
+  channel.on('presence', { event: 'leave' }, refreshPresence);
 
   await new Promise((resolve, reject) => {
     const timerId = setTimeout(() => reject(new Error('timeout')), 8000);
@@ -202,12 +206,17 @@ export async function createRoom({ code, player }) {
     });
   });
 
+  session.members = flattenPresence(channel.presenceState());
+  applyHost();
+  cb();
+
   await channel.track({
     id: player.id,
     name: sanitizeName(player.name) || 'Detective',
     look: sanitizeLook(player.look || {}),
     joinedAt: player.joinedAt,
   });
+  refreshPresence();
   channel.send({ type: 'broadcast', event: 'request', payload: { id: player.id } });
 
   session.start = () => {

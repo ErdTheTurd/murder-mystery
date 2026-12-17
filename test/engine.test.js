@@ -1,8 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyIntent, initialState } from '../src/game/engine.js';
-import { collectStrings, endingScript } from '../src/game/case.js';
-import { formatClock } from '../src/util.js';
+import { applyIntent, initialState, syncRoster } from '../src/game/engine.js';
+import { collectStrings, endingScript, roomLogPhrase } from '../src/game/case.js';
+import {
+  clearActiveRoom,
+  formatClock,
+  joinStamp,
+  loadActiveRoom,
+  saveActiveRoom,
+} from '../src/util.js';
 
 const player = {
   id: 'p1',
@@ -37,6 +43,54 @@ test('briefing opens the night on the fourth step', () => {
   assert.equal(state.phase, 'investigate');
 });
 
+test('verdict keeps charger name after roster sync drops them', () => {
+  const charger = { ...player, id: 'p-charge', name: 'Ada Reeds' };
+  const witness = { ...player, id: 'p-stay', name: 'Ida Pell', joinedAt: 2 };
+  const state = initialState([charger, witness]);
+  for (let i = 0; i < 4; i += 1) applyIntent(state, { type: 'brief-next', id: charger.id });
+  for (const spot of ['notepad', 'broadcast', 'smear']) {
+    applyIntent(state, { type: 'exam', spot, id: charger.id });
+  }
+  applyIntent(state, {
+    type: 'accuse',
+    suspect: 'sera',
+    proofs: ['notepad', 'broadcast', 'smear'],
+    id: charger.id,
+    name: charger.name,
+  });
+  assert.equal(state.verdict.byName, 'Ada Reeds');
+  syncRoster(state, [witness]);
+  assert.equal(state.roster['p-charge'], undefined);
+  assert.equal(state.verdict.byName, 'Ada Reeds');
+});
+
+test('room log uses proper place names', () => {
+  const state = start();
+  applyIntent(state, { type: 'move', loc: 'ivo', id: 'p1', name: 'Ida Pell' });
+  const line = state.log.at(-1)?.text || '';
+  assert.match(line, /went to Ivo's room\./);
+  assert.equal(roomLogPhrase('base'), 'the cellar');
+  assert.equal(roomLogPhrase('street'), 'the Row');
+});
+
+test('active room code persists in sessionStorage for reload', () => {
+  const store = {};
+  global.sessionStorage = {
+    getItem: (k) => store[k] ?? null,
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; },
+  };
+  clearActiveRoom();
+  assert.equal(loadActiveRoom(), '');
+  saveActiveRoom('hjkz');
+  assert.equal(loadActiveRoom(), 'HJKZ');
+  const stampA = joinStamp('HJKZ');
+  const stampB = joinStamp('HJKZ');
+  assert.equal(stampA, stampB);
+  clearActiveRoom();
+  assert.equal(loadActiveRoom(), '');
+});
+
 test('three proofs hold Sera and two do not', () => {
   const state = start();
   for (const spot of ['notepad', 'broadcast', 'smear']) {
@@ -52,6 +106,7 @@ test('three proofs hold Sera and two do not', () => {
   applyIntent(held, { type: 'accuse', suspect: 'sera', proofs: ['notepad', 'broadcast', 'smear', 'matchbook'], id: 'p1' });
   assert.equal(held.verdict.result, 'win');
   assert.equal(held.verdict.reason, 'convicted');
+  assert.equal(held.verdict.byName, 'Ida Pell');
   assert.deepEqual(held.verdict.proofs, ['notepad', 'broadcast', 'smear']);
   assert.equal(applyIntent(held, { type: 'accuse', suspect: 'nell', proofs: ['notepad'], id: 'p1' }), false);
 });

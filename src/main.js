@@ -5,11 +5,15 @@ import { DEFAULT_LOOK, PART_ROWS } from './art/portrait.js';
 import { createRoom, createSolo } from './net/session.js';
 import { render } from './ui/screens.js';
 import {
+  clearActiveRoom,
+  clearRoomSnap,
   joinStamp,
+  loadActiveRoom,
   loadDetective,
   makeCode,
   playerId,
   sanitizeName,
+  saveActiveRoom,
   saveDetective,
   setSoundPref,
   soundPref,
@@ -96,6 +100,9 @@ function followPhase() {
   }
   if (state.phase === 'ending' && !ui.sang) {
     ui.sang = true;
+    const code = net?.code || ui.code;
+    clearActiveRoom();
+    if (code) clearRoomSnap(code);
     if (state.verdict?.result === 'win') audio.win();
     else audio.lose();
   }
@@ -186,6 +193,7 @@ function needFace(next) {
 
 function startSolo() {
   if (!ui.detective) return needFace('solo');
+  clearActiveRoom();
   if (net) net.leave();
   net = createSolo(me());
   net.onUpdate(draw);
@@ -216,6 +224,7 @@ async function connect(code) {
     net = session;
     net.onUpdate(draw);
     ui.conn = 'live';
+    saveActiveRoom(code);
     draw();
   } catch {
     if (mine !== ticket) return;
@@ -228,10 +237,14 @@ async function connect(code) {
 
 function leaveGame() {
   ticket += 1;
+  const code = net?.code || ui.code;
+  clearActiveRoom();
+  if (code) clearRoomSnap(code);
   if (net) net.leave();
   net = null;
   ui.screen = 'menu';
   ui.conn = '';
+  ui.code = '';
   ui.talk = null;
   ui.beat = null;
   ui.queue = [];
@@ -490,4 +503,15 @@ app.addEventListener('input', (event) => {
   if (event.target.id === 'room-code') ui.joinDraft = event.target.value.toUpperCase();
 });
 
+async function resumeRoomIfSaved() {
+  const code = loadActiveRoom();
+  if (!code) return;
+  if (!ui.detective) {
+    clearActiveRoom();
+    return;
+  }
+  await connect(code);
+}
+
 draw();
+void resumeRoomIfSaved();

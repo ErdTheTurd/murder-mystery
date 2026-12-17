@@ -5,6 +5,7 @@ import {
   ROOMS,
   SPOTS,
   TOPICS,
+  roomLogPhrase,
   spotOpen,
   sanitizeLook,
 } from './case.js';
@@ -123,7 +124,7 @@ export function applyIntent(state, intent) {
     const who = state.roster[intent.id];
     if (who && ROOMS[intent.loc] && who.location !== intent.loc) {
       who.location = intent.loc;
-      pushLog(state, `${who.name} went to the ${ROOMS[intent.loc].name.toLowerCase()}.`);
+      pushLog(state, `${who.name} went to ${roomLogPhrase(intent.loc)}.`);
       advance(state, 2);
       changed = true;
     }
@@ -218,6 +219,7 @@ export function applyIntent(state, intent) {
         suspect: person.id,
         proofs,
         by: intent.id,
+        byName: state.roster[intent.id]?.name || sanitizeName(intent.name) || 'A detective',
         clock: state.clock,
         bramSilenced: state.flags.bramSilenced,
         bramFound: state.flags.bramFound,
