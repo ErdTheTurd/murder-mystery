@@ -502,31 +502,31 @@ input.line {
 .hot:hover .tag-body { fill: var(--sodium); }
 .is-found .tag-body { fill: var(--sodium); }
 
-.scene-svg--bay .ev-ghost .ev-ring,
-.scene-svg--bay .ev-ghost .ev-hover-label,
-.scene-svg--bay .ev-ghost .ev-focus-ring {
+.scene-svg--hand .ev-ghost .ev-ring,
+.scene-svg--hand .ev-ghost .ev-hover-label,
+.scene-svg--hand .ev-ghost .ev-focus-ring {
   opacity: 0;
   pointer-events: none;
 }
-.scene-svg--bay .ev-ghost .ev-hover-label {
+.scene-svg--hand .ev-ghost .ev-hover-label {
   font-family: "Patrick Hand", cursive;
   font-size: 15px;
   fill: var(--ink);
 }
-.scene-svg--bay .ev-ghost:hover .ev-ring,
-.scene-svg--bay .ev-ghost:hover .ev-hover-label,
-.scene-svg--bay .ev-ghost:focus-visible .ev-ring,
-.scene-svg--bay .ev-ghost:focus-visible .ev-hover-label {
+.scene-svg--hand .ev-ghost:hover .ev-ring,
+.scene-svg--hand .ev-ghost:hover .ev-hover-label,
+.scene-svg--hand .ev-ghost:focus-visible .ev-ring,
+.scene-svg--hand .ev-ghost:focus-visible .ev-hover-label {
   opacity: 1;
 }
-.scene-svg--bay .ev-ghost:focus-visible .ev-focus-ring {
+.scene-svg--hand .ev-ghost:focus-visible .ev-focus-ring {
   opacity: 0.95;
 }
-.scene-svg--bay .ev-ghost:focus {
+.scene-svg--hand .ev-ghost:focus {
   outline: none;
 }
-.scene-svg--bay .ev-ghost.ev-found:hover .ev-ring,
-.scene-svg--bay .ev-ghost.ev-found:focus-visible .ev-ring {
+.scene-svg--hand .ev-ghost.ev-found:hover .ev-ring,
+.scene-svg--hand .ev-ghost.ev-found:focus-visible .ev-ring {
   stroke: var(--blood);
 }
 
