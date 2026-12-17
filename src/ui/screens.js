@@ -262,7 +262,7 @@ function accuse(model) {
 function ending(model) {
   const state = model.state;
   const verdict = state.verdict;
-  const name = state.roster[verdict.by]?.name || model.detective?.name || 'You';
+  const name = verdict.byName || state.roster[verdict.by]?.name || 'A detective';
   const look = PEOPLE[verdict.suspect]?.look;
   const pages = endingScript(verdict, name);
   const panels = pages.map((page) => `<figure class="comic-panel">${panelArt(page.art, look)}<figcaption class="capbox"><span class="capbox-h">${esc(page.kicker)}</span><p>${esc(page.text)}</p></figcaption></figure>`).join('');

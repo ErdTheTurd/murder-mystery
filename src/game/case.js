@@ -57,6 +57,20 @@ export const ROOMS = {
   },
 };
 
+/** Lowercase log line after "went to". */
+export function roomLogPhrase(loc) {
+  const phrases = {
+    hall: 'the front hall',
+    bay: 'the repair bay',
+    jules: "Jules's room",
+    ivo: "Ivo's room",
+    roof: 'the roof',
+    base: 'the cellar',
+    street: 'the Row',
+  };
+  return phrases[loc] || (ROOMS[loc] ? ROOMS[loc].name : 'another room');
+}
+
 export const CLUES = {
   body: {
     title: "Otto's body",

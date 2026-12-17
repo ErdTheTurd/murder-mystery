@@ -61,6 +61,27 @@ export function joinStamp(code) {
   return Number(value);
 }
 
+const ACTIVE_ROOM_KEY = 'mm-active-room';
+
+export function saveActiveRoom(code) {
+  const c = String(code || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (c.length === 4) sessionStorage.setItem(ACTIVE_ROOM_KEY, c);
+}
+
+export function loadActiveRoom() {
+  const c = String(sessionStorage.getItem(ACTIVE_ROOM_KEY) || '').toUpperCase();
+  return /^[A-Z]{4}$/.test(c) ? c : '';
+}
+
+export function clearActiveRoom() {
+  sessionStorage.removeItem(ACTIVE_ROOM_KEY);
+}
+
+export function clearRoomSnap(code) {
+  if (!code) return;
+  sessionStorage.removeItem(`mm-snap-${code.toUpperCase()}`);
+}
+
 export function loadDetective() {
   try {
     const raw = localStorage.getItem('mm-detective');
